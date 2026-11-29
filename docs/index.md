@@ -12,6 +12,13 @@ validate its structure,
 transform records into a tabular representation,
 and persist the results for analysis.
 
+The original project used JSONPlaceholder as its
+data source. For this customization, I replaced
+that source with the ClinicalTrials.gov API v2.
+The pipeline retrieves up to 20 diabetes-related
+clinical trial records and processes their study
+information for further analysis.
+
 The project demonstrates a modular
 Extract, Validate, Transform, Load (EVTL) pipeline
 with explicit inputs and outputs.
@@ -87,7 +94,7 @@ test, and maintain.
 
 ## Project Links
 
-- [GitHub Repository](https://github.com/denisecase/nlp-04-api-text-data)
+- [GitHub Repository](https://github.com/rmerrill20/nlp-04-api-text-data-custom)
 - [Example Pipeline](https://github.com/denisecase/nlp-04-api-text-data/blob/main/src/nlp/pipeline_api_json.py)
 - [Example Configuration](https://github.com/denisecase/nlp-04-api-text-data/blob/main/src/nlp/config.py)
 - [Pipeline Stages](https://github.com/denisecase/nlp-04-api-text-data/tree/main/src/nlp)

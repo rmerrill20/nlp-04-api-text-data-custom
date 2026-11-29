@@ -5,24 +5,19 @@
 # Ronni Merrill
 # 2026-11
 
-Source: raw JSON object
-Sink: validated JSON object
+Source: raw ClinicalTrials.gov JSON object
+Sink: validated list of clinical trial records
 
 Purpose
 
-  Inspect JSON structure and validate that the data is usable.
+  Inspect and validate the ClinicalTrials.gov API response.
 
 Analytical Questions
 
-- What is the top-level structure of the JSON data?
-- What keys are present in each record?
-- What data types are associated with each field?
-- Does the data meet expectations for transformation?
-
-Edit your Python file to:
-- inspect the JSON structure for your API,
-- validate required keys and types,
-- confirm the data is usable for your analysis.
+- Is the top-level JSON structure a dictionary?
+- Does the response contain a studies list?
+- Does each study contain the required protocol information?
+- Are study identifiers and titles available for analysis?
 """
 
 # ============================================================
@@ -40,15 +35,19 @@ from typing import Any
 def run_validate(
     json_data: Any,
     LOG: logging.Logger,
-) -> list[dict]:
-    """Inspect and validate JSON structure.
+) -> list[dict[str, Any]]:
+    """Inspect and validate ClinicalTrials.gov JSON data.
 
     Args:
         json_data (Any): The raw JSON data from the Extract stage.
         LOG (logging.Logger): The logger instance.
 
     Returns:
-        list[dict]: The validated JSON data.
+        list[dict[str, Any]]: The validated clinical trial records.
+
+    Raises:
+        TypeError: If the JSON response has an unexpected structure.
+        ValueError: If required study information is missing.
     """
     LOG.info("========================")
     LOG.info("STAGE 02: VALIDATE starting...")
@@ -60,35 +59,76 @@ def run_validate(
 
     LOG.info("JSON STRUCTURE INSPECTION:")
 
-    # Log the type of the top-level JSON structure.
-    # Use the built-in type() function to get the type
-    # and built-in variable __name__ to log just the type name.
     LOG.info(f"Top-level type: {type(json_data).__name__}")
 
-    if isinstance(json_data, list) and len(json_data) > 0:
-        first_record = json_data[0]
+    # ClinicalTrials.gov returns a dictionary containing studies.
+    if not isinstance(json_data, dict):
+        raise TypeError("Expected JSON data to be a dictionary.")
 
-        LOG.info(f"Keys in first record: {list(first_record.keys())}")
+    if "studies" not in json_data:
+        raise ValueError("Expected the JSON response to contain a 'studies' key.")
 
-        LOG.info("Field types:")
-        for key, value in first_record.items():
-            LOG.info(f"{key}: {type(value).__name__}")
+    studies = json_data["studies"]
+
+    if not isinstance(studies, list):
+        raise TypeError("Expected 'studies' to contain a list.")
+
+    if len(studies) == 0:
+        raise ValueError("Expected at least one clinical trial study.")
+
+    # Inspect the first study.
+    first_study = studies[0]
+
+    if not isinstance(first_study, dict):
+        raise TypeError("Expected each study to be a dictionary.")
+
+    LOG.info(f"Number of studies retrieved: {len(studies)}")
+    LOG.info(f"Keys in first study: {list(first_study.keys())}")
+
+    # Inspect the nested protocol section.
+    protocol_section = first_study.get("protocolSection")
+
+    if not isinstance(protocol_section, dict):
+        raise TypeError("Expected each study to contain a protocolSection.")
+
+    identification = protocol_section.get("identificationModule")
+
+    if not isinstance(identification, dict):
+        raise TypeError("Expected identificationModule in protocolSection.")
+
+    LOG.info("First study identification fields:")
+
+    for key, value in identification.items():
+        LOG.info(f"{key}: {type(value).__name__}")
 
     # ============================================================
     # VALIDATE EXPECTATIONS
     # ============================================================
 
-    if not isinstance(json_data, list):
-        raise TypeError("Expected JSON data to be a list of records.")
+    for index, study in enumerate(studies):
+        if not isinstance(study, dict):
+            raise TypeError(f"Study {index} must be a dictionary.")
 
-    if len(json_data) == 0:
-        raise ValueError("Expected at least one record.")
+        protocol = study.get("protocolSection")
 
-    if not all(isinstance(record, dict) for record in json_data):
-        raise ValueError("Expected each record to be a dictionary.")
+        if not isinstance(protocol, dict):
+            raise TypeError(f"Study {index} is missing a valid protocolSection.")
+
+        identification = protocol.get("identificationModule")
+
+        if not isinstance(identification, dict):
+            raise TypeError(f"Study {index} is missing identificationModule.")
+
+        # Every study must have an NCT identifier and a brief title.
+        if not identification.get("nctId"):
+            raise ValueError(f"Study {index} is missing its NCT identifier.")
+
+        if not identification.get("briefTitle"):
+            raise ValueError(f"Study {index} is missing its brief title.")
 
     LOG.info("Validation passed.")
-    LOG.info("Sink: validated JSON object")
+    LOG.info(f"Validated clinical trial records: {len(studies)}")
+    LOG.info("Sink: validated list of clinical trial records")
 
-    # Return the validated JSON data for use in the next stage.
-    return json_data
+    # Return the studies list for the Transform stage.
+    return studies

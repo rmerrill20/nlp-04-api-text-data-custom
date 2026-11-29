@@ -16,15 +16,16 @@
 Author: Ronni Merrill
 Date: 2026 November
 
-Fourth project in the Web Mining and Applied NLP course.
+This project customizes a Python Web Mining
+and Applied NLP pipeline to retrieve and
+prepare public clinical trial information
+related to diabetes.
 
-This project introduces structured data acquisition
-using web APIs.
-
-The goal is to retrieve JSON data,
-validate its structure,
-transform it into an analysis-ready dataset,
-and persist the results.
+The project uses the ClinicalTrials.gov API
+v2 to collect diabetes-related clinical trial
+records. The original JSONPlaceholder data
+source was replaced while preserving the
+existing four-stage EVTL piepline.
 
 The project demonstrates an Extract, Validate,
 Transform, Load (EVTL) pipeline.
@@ -34,9 +35,19 @@ The project is configured in
 
 ## Data
 
-The example retrieves JSON records from
-[JSONPlaceholder](https://jsonplaceholder.typicode.com/posts),
-a public demonstration API.
+- Source: ClinicalTrials.gov
+
+- API: ClinicalTrials.gov API v2
+
+- Search topic: Diabetes
+
+- Maximum records requested: 20
+
+API endpoint:
+
+https://clinicaltrials.gov/api/v2/studies?query.cond=diabetes&pageSize=20
+
+The API returns study information in nested JSON format. The retrieved studies may include diabetes alongside other conditions.
 
 Each record includes fields such as:
 
