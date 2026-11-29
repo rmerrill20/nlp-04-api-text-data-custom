@@ -14,7 +14,6 @@
 ## Project Overview
 
 Author: Ronni Merrill
-
 Date: 2026 November
 
 Fourth project in the Web Mining and Applied NLP course.
